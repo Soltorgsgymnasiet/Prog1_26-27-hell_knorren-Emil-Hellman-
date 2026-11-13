@@ -4,21 +4,18 @@ HttpClient sharedClient = new()
 	BaseAddress = new Uri("https://random-word-api.herokuapp.com/word"),
 };
 
+bool isCorrect = true;
+bool guessedCorrectly = false;
 int spaces = 0;
 int lifes = 11;
-int[] alphabet;
 string[] finalWord;
 string userWord;
-string guessingWord;
-
-
-//Declares the alphabet array to be 26 elements long as for the english language only has 26 characters
-alphabet = new int[26];
+string wordToGuess;
 
 //Fetches the word from the API and trims it for use
-guessingWord = await sharedClient.GetStringAsync("");
-guessingWord = guessingWord.Trim('[', ']', '"');
-spaces = guessingWord.Length;
+wordToGuess = await sharedClient.GetStringAsync("");
+wordToGuess = wordToGuess.Trim('[', ']', '"');
+spaces = wordToGuess.Length;
 
 //Declares how long the array which will be shown to the user is and fills it with underscores
 finalWord = new string[spaces];
@@ -26,27 +23,53 @@ FillUnderscore();
 
 
 //Debugging code, REMOVE LATER
-Console.WriteLine(guessingWord);
-Console.WriteLine(spaces);
+//Console.WriteLine(wordToGuess);
+//Console.WriteLine(spaces);
 
 //Begins the loop
 while (true)
 {
-	PrintFinalWord();
-	Console.WriteLine($"You have {lifes} Lifes left");
-	Console.WriteLine();
-	Console.Write("Input a character to test:");
+	//Checks if the user is out of lifes
+	if (lifes <= 0)
+	{
+        PrintLoosingScreen();
+		break;
+    }
 
+	PrintUserInterface();
+
+	//Fetches user input and formats it to lowercase
 	userWord = Console.ReadLine();
 	userWord = userWord.ToLower();
 
+
+//Checks if the users input is 1 or larger and checks the word accordingly
 	if (userWord.Length == 1)
 	{
-		Console.WriteLine("Thy see one");
-	} else
+		guessedCorrectly = false;
+		for (int i = 0;	i <= spaces-1; i++)
+		{
+			if (wordToGuess[i] == userWord[0])
+			{
+				finalWord[i] = userWord;
+				guessedCorrectly = true;
+			}
+		}
+	
+	if (!guessedCorrectly)
+		{
+			lifes--;
+		}
+	}
+	else
 	{
 		Console.WriteLine("Thy see many");
-	}
+		if(userWord.Length == wordToGuess.Length)
+		{
+
+		}
+		lifes -= 2;
+    }
 }
 
 //Fills the final word array with underscores
@@ -65,4 +88,22 @@ void PrintFinalWord()
 		Console.Write(finalWord[i]);
 	}
 	Console.WriteLine();
+}
+
+//Prints the user interface
+void PrintUserInterface()
+{
+    Console.Clear();
+    PrintFinalWord();
+    Console.WriteLine($"You have {lifes} Lifes left");
+    Console.WriteLine();
+    Console.Write("Input a character to test:");
+}
+
+//Prints the loosing screen
+void PrintLoosingScreen()
+{
+    Console.Clear();
+    Console.WriteLine("Sorry dude, you're out of lifes");
+    Console.WriteLine($"The word was {wordToGuess}");
 }
