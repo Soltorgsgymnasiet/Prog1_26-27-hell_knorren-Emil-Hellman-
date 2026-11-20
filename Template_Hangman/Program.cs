@@ -5,9 +5,9 @@ HttpClient sharedClient = new()
 	BaseAddress = new Uri("https://random-word-api.herokuapp.com/word"),
 };
 
-bool isCorrect = true;
-bool guessedCorrectly = false;
-int spaces = 0;
+bool isCorrect;
+bool guessedCorrectly;
+int spaces;
 int lifes = 11;
 string[] finalWord;
 string userWord;
@@ -67,31 +67,25 @@ while (true)
 	}
 	else
 	{
-		Console.WriteLine("Thy see many");
 		if (userWord.Length == wordToGuess.Length)
 		{
-			int index = 0;
-			while (index <= userWord.Length - 1)
+			if  (wordToGuess == userWord)
 			{
-				if (userWord[index] == wordToGuess[index]) {
-					index++;
-                } else
-				{
-					isCorrect = false;
-				}
-            } 
-		}
-		else
-		{
-			lifes -= 2;
-		}
+				isCorrect = true;
+			}
+            
+        }
+        else
+        {
+            lifes -= 2;
+			isCorrect = false;
+        }
+
     }
 
-	if (CompareWords)
+	if (isCorrect || CompareStrings())
 	{
-		Console.Clear();
-		Console.WriteLine(wordToGuess);
-		Console.WriteLine("Correct!");
+		PrintWinningScreen();
 		break;
 	}
 }
@@ -114,29 +108,17 @@ void PrintFinalWord()
 	Console.WriteLine();
 }
 
-//Checks if the users word is equal to the word to guess
-bool CompareWords(string wordToGuess, string userWord)
+//Compares wordToGuess to finalWord
+bool CompareStrings()
 {
-	bool isEqual = true;
-    if (userWord.Length == wordToGuess.Length)
-    {
-        int index = 0;
-        while (index <= userWord.Length - 1)
-        {
-            if (userWord[index] == wordToGuess[index])
-            {
-                index++;
-            }
-            else
-            {
-                isEqual = false;
-            }
-        }
-    } else
+	for (int i = 0;i < spaces; i++)
 	{
-		isEqual = false;
+		if (wordToGuess[i].ToString() != finalWord[i])
+		{
+			return false;
+        }
 	}
-		return isEqual;
+	return true;
 }
 
 //Prints the user interface
@@ -158,3 +140,9 @@ void PrintLoosingScreen()
 }
 
 //Prints winning screen
+void PrintWinningScreen()
+{
+    Console.Clear();
+    Console.WriteLine(wordToGuess);
+    Console.WriteLine("Correct!");
+}
