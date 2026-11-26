@@ -9,9 +9,11 @@ bool isCorrect;
 bool guessedCorrectly;
 int spaces;
 int lifes = 11;
-string[] finalWord;
-string userWord;
+string[] characterAccumulator;
+string userWordInput;
 string wordToGuess;
+string charactersGuessed;
+string characterHolding = "";
 
 //Fetches the word from the API and trims it for use
 wordToGuess = await sharedClient.GetStringAsync("");
@@ -19,7 +21,7 @@ wordToGuess = wordToGuess.Trim('[', ']', '"');
 spaces = wordToGuess.Length;
 
 //Declares how long the array which will be shown to the user is and fills it with underscores
-finalWord = new string[spaces];
+characterAccumulator = new string[spaces];
 FillUnderscore();
 
 
@@ -39,48 +41,47 @@ while (true)
     }
 
 	PrintUserInterface();
+    Console.WriteLine(characterHolding);
 
-
-	//Fetches user input and formats it to lowercase
-	userWord = Console.ReadLine();
-	userWord = userWord.ToLower();
+    //Fetches user input and formats it to lowercase
+    userWordInput = Console.ReadLine();
+	userWordInput = userWordInput.ToLower();
 
 
 //Checks if the users input is 1 or larger and checks the word accordingly
-	if (userWord.Length == 1)
+	if (userWordInput.Length == 1)
 	{
+		characterHolding = userWordInput;
 		isCorrect = false;
 		guessedCorrectly = false;
 		for (int i = 0;	i <= spaces-1; i++)
 		{
-			if (wordToGuess[i] == userWord[0])
+			if (wordToGuess[i] == userWordInput[0])
 			{
-				finalWord[i] = userWord;
+				characterAccumulator[i] = userWordInput;
 				guessedCorrectly = true;
 			}
-		}
-	
+		}	
 	if (!guessedCorrectly)
 		{
 			lifes--;
+			characterHolding += "\x1b[92m";
 		}
 	}
 	else
 	{
-		if (userWord.Length == wordToGuess.Length)
+		if (userWordInput.Length == wordToGuess.Length)
 		{
-			if  (wordToGuess == userWord)
+			if  (wordToGuess == userWordInput)
 			{
 				isCorrect = true;
-			}
-            
+			}   
         }
         else
         {
             lifes -= 2;
 			isCorrect = false;
         }
-
     }
 
 	if (isCorrect || CompareStrings())
@@ -95,25 +96,25 @@ void FillUnderscore()
 {
 	for (int i = 0; i < spaces; i++)
 	{
-		finalWord[i] = "_";
+		characterAccumulator[i] = "_";
 	}
 }
 //Prints the final word array
-void PrintFinalWord()
+void PrintcharacterAccumulator()
 {
 	for (int i = 0; i < spaces; i++)
 	{
-		Console.Write(finalWord[i]);
+		Console.Write(characterAccumulator[i]);
 	}
 	Console.WriteLine();
 }
 
-//Compares wordToGuess to finalWord
+//Compares wordToGuess to characterAccumulator
 bool CompareStrings()
 {
 	for (int i = 0;i < spaces; i++)
 	{
-		if (wordToGuess[i].ToString() != finalWord[i])
+		if (wordToGuess[i].ToString() != characterAccumulator[i])
 		{
 			return false;
         }
@@ -125,7 +126,7 @@ bool CompareStrings()
 void PrintUserInterface()
 {
     Console.Clear();
-    PrintFinalWord();
+    PrintcharacterAccumulator();
     Console.WriteLine($"You have {lifes} Lifes left");
     Console.WriteLine();
     Console.Write("Input a character to test:");
