@@ -1,5 +1,7 @@
 ﻿//This is a hangman game program which uses random words from an api
 
+Random rnd = new Random();
+
 HttpClient sharedClient = new()
 {
 	BaseAddress = new Uri("https://random-word-api.herokuapp.com/word"),
@@ -9,27 +11,39 @@ bool isCorrect;
 bool guessedCorrectly;
 int spaces;
 int lifes = 11;
-string[] characterAccumulator;
+int gamemode;
+string temporaryGamemodeHolding;
+string[] correctCharacterAccumulator;
+string characterAccumulator ="";
 string userWordInput;
 string wordToGuess;
-string charactersGuessed;
+string charactersGuessed = "";
 string characterHolding = "";
 
-//Fetches the word from the API and trims it for use
+PrintMainMenu();
+
+//Fetches the word from the API and trims it for use if the user choose classical
+if (gamemode == 1) {
 wordToGuess = await sharedClient.GetStringAsync("");
 wordToGuess = wordToGuess.Trim('[', ']', '"');
+} else
+{
+    wordToGuess = "";
+    int wordLength = rnd.Next(20);
+    for (int i = 0;i < wordLength ; i++)
+    {
+        char j = (char) ( (int) 'a' + rnd.Next(26));
+        wordToGuess += j;
+    }
+}
 spaces = wordToGuess.Length;
+Console.WriteLine(wordToGuess);
 
 //Declares how long the array which will be shown to the user is and fills it with underscores
-characterAccumulator = new string[spaces];
+correctCharacterAccumulator = new string[spaces];
 FillUnderscore();
 
-
-//Debugging code, REMOVE LATER
-Console.WriteLine(wordToGuess);
-Console.WriteLine(spaces);
-
-//Begins the loop
+//Begins the gameloop
 while (true)
 {
 	isCorrect = true;
@@ -41,46 +55,55 @@ while (true)
     }
 
 	PrintUserInterface();
-    Console.WriteLine(characterHolding);
 
     //Fetches user input and formats it to lowercase
     userWordInput = Console.ReadLine();
 	userWordInput = userWordInput.ToLower();
 
+    isCorrect = false;
+    guessedCorrectly = false;
 
-//Checks if the users input is 1 or larger and checks the word accordingly
-	if (userWordInput.Length == 1)
+    if (!characterAccumulator.Contains(userWordInput))
 	{
-		characterHolding = userWordInput;
-		isCorrect = false;
-		guessedCorrectly = false;
-		for (int i = 0;	i <= spaces-1; i++)
-		{
-			if (wordToGuess[i] == userWordInput[0])
-			{
-				characterAccumulator[i] = userWordInput;
-				guessedCorrectly = true;
-			}
-		}	
-	if (!guessedCorrectly)
-		{
-			lifes--;
-			characterHolding += "\x1b[92m";
-		}
-	}
-	else
-	{
-		if (userWordInput.Length == wordToGuess.Length)
-		{
-			if  (wordToGuess == userWordInput)
-			{
-				isCorrect = true;
-			}   
+        //Checks if the users input is 1 or larger and checks the word accordingly
+        if (userWordInput.Length == 1)
+        {
+            characterHolding = "";
+            characterAccumulator += userWordInput;
+            for (int i = 0; i <= spaces - 1; i++)
+            {
+                if (wordToGuess[i] == userWordInput[0])
+                {
+                    correctCharacterAccumulator[i] = userWordInput;
+                    guessedCorrectly = true;
+                }
+            }
+            if (!guessedCorrectly)
+            {
+                lifes--;
+                characterHolding += "\x1b[91m";
+            }
+            else
+            {
+                characterHolding += "\x1b[92m";
+            }
+            characterHolding += userWordInput;
+            charactersGuessed += characterHolding += " ";
         }
         else
         {
-            lifes -= 2;
-			isCorrect = false;
+            if (userWordInput.Length == wordToGuess.Length)
+            {
+                if (wordToGuess == userWordInput)
+                {
+                    isCorrect = true;
+                }
+            }
+            else
+            {
+                lifes -= 2;
+                isCorrect = false;
+            }
         }
     }
 
@@ -96,25 +119,25 @@ void FillUnderscore()
 {
 	for (int i = 0; i < spaces; i++)
 	{
-		characterAccumulator[i] = "_";
+		correctCharacterAccumulator[i] = "_";
 	}
 }
 //Prints the final word array
-void PrintcharacterAccumulator()
+void PrintcorrectCharacterAccumulator()
 {
 	for (int i = 0; i < spaces; i++)
 	{
-		Console.Write(characterAccumulator[i]);
+		Console.Write(correctCharacterAccumulator[i]);
 	}
 	Console.WriteLine();
 }
 
-//Compares wordToGuess to characterAccumulator
+//Compares wordToGuess to correctCharacterAccumulator
 bool CompareStrings()
 {
 	for (int i = 0;i < spaces; i++)
 	{
-		if (wordToGuess[i].ToString() != characterAccumulator[i])
+		if (wordToGuess[i].ToString() != correctCharacterAccumulator[i])
 		{
 			return false;
         }
@@ -126,9 +149,13 @@ bool CompareStrings()
 void PrintUserInterface()
 {
     Console.Clear();
-    PrintcharacterAccumulator();
+    PrintcorrectCharacterAccumulator();
+	Console.Write("\x1b[39m");
     Console.WriteLine($"You have {lifes} Lifes left");
     Console.WriteLine();
+    Console.WriteLine(charactersGuessed);
+    Console.WriteLine();
+	Console.Write("\x1b[39m");
     Console.Write("Input a character to test:");
 }
 
@@ -146,4 +173,15 @@ void PrintWinningScreen()
     Console.Clear();
     Console.WriteLine(wordToGuess);
     Console.WriteLine("Correct!");
+}
+
+//Prints main menu
+void PrintMainMenu()
+{
+    Console.WriteLine("Welcome to Emil Hellmans hangman game.\nThis is a singleplayer game where you have to guess a word.");
+    Console.WriteLine("There are two gamemodes to choose from, classical, and typewriting monkey.");
+    Console.WriteLine("\n1:[Classical]\n2:[Typewriting monkey]");
+    Console.Write("Please input the number for the gamemode you want to play:");
+    temporaryGamemodeHolding = Console.ReadLine();
+    gamemode = int.Parse(temporaryGamemodeHolding);
 }
