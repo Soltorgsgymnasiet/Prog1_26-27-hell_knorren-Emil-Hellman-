@@ -23,6 +23,7 @@ string characterHolding = "";
 PrintMainMenu();
 
 //Fetches the word from the API and trims it for use if the user choose classical
+//Else it generates a random string of characters up to 20 long
 if (gamemode == 1) {
 wordToGuess = await sharedClient.GetStringAsync("");
 wordToGuess = wordToGuess.Trim('[', ']', '"');
@@ -36,8 +37,8 @@ wordToGuess = wordToGuess.Trim('[', ']', '"');
         wordToGuess += j;
     }
 }
+
 spaces = wordToGuess.Length;
-Console.WriteLine(wordToGuess);
 
 //Declares how long the array which will be shown to the user is and fills it with underscores
 correctCharacterAccumulator = new string[spaces];
@@ -78,6 +79,7 @@ while (true)
                     guessedCorrectly = true;
                 }
             }
+            //Checks if the user guessed correctly and changes the character they guessed to the corisponding color
             if (!guessedCorrectly)
             {
                 lifes--;
@@ -90,6 +92,7 @@ while (true)
             characterHolding += userWordInput;
             charactersGuessed += characterHolding += " ";
         }
+        //If the user inputed a string longer than one character, then the input is treated like a word and is checked if it is equal to the word to guess
         else
         {
             if (userWordInput.Length == wordToGuess.Length)
@@ -107,6 +110,7 @@ while (true)
         }
     }
 
+    //Checks if the user has successfully guessed the word
 	if (isCorrect || CompareStrings())
 	{
 		PrintWinningScreen();
