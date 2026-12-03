@@ -23,14 +23,15 @@ string characterHolding = "";
 PrintMainMenu();
 
 //Fetches the word from the API and trims it for use if the user choose classical
-//Else it generates a random string of characters up to 20 long
 if (gamemode == 1) {
 wordToGuess = await sharedClient.GetStringAsync("");
 wordToGuess = wordToGuess.Trim('[', ']', '"');
-} else
+}
+else
 {
+    //Else it generates a random string of characters between 2 and 19 long with characters between a and z
     wordToGuess = "";
-    int wordLength = rnd.Next(20);
+    int wordLength = rnd.Next(2,20);
     for (int i = 0;i < wordLength ; i++)
     {
         char j = (char) ( (int) 'a' + rnd.Next(26));
@@ -44,10 +45,11 @@ spaces = wordToGuess.Length;
 correctCharacterAccumulator = new string[spaces];
 FillUnderscore();
 
-//Begins the gameloop
+//Begin the gameloop
 while (true)
 {
 	isCorrect = true;
+
 	//Checks if the user is out of lifes
 	if (lifes <= 0)
 	{
@@ -79,7 +81,7 @@ while (true)
                     guessedCorrectly = true;
                 }
             }
-            //Checks if the user guessed correctly and changes the character they guessed to the corisponding color
+            //Checks if the user guessed correctly and changes the character they guessed to the corresponding color
             if (!guessedCorrectly)
             {
                 lifes--;
@@ -92,7 +94,7 @@ while (true)
             characterHolding += userWordInput;
             charactersGuessed += characterHolding += " ";
         }
-        //If the user inputed a string longer than one character, then the input is treated like a word and is checked if it is equal to the word to guess
+        //If the user inputed a string longer than one character, then the input is treated like a word and is checked if it is equal to wordToGuess
         else
         {
             if (userWordInput.Length == wordToGuess.Length)
