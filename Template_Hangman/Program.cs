@@ -9,34 +9,48 @@ HttpClient sharedClient = new()
 
 bool isCorrect;
 bool guessedCorrectly;
+bool beginGame = true;
 int spaces;
 int lifes = 11;
-int gamemode;
-string temporaryGamemodeHolding;
+int gameMode;
+string temporarygameModeHolding;
 string[] correctCharacterAccumulator;
 string characterAccumulator ="";
 string userWordInput;
-string wordToGuess;
+string wordToGuess = "";
 string charactersGuessed = "";
 string characterHolding = "";
 
-PrintMainMenu();
-
-//Fetches the word from the API and trims it for use if the user choose classical
-if (gamemode == 1) {
-wordToGuess = await sharedClient.GetStringAsync("");
-wordToGuess = wordToGuess.Trim('[', ']', '"');
-}
-else
-{
-    //Else it generates a random string of characters between 2 and 19 long with characters between a and z
-    wordToGuess = "";
-    int wordLength = rnd.Next(2,20);
-    for (int i = 0;i < wordLength ; i++)
-    {
-        char j = (char) ( (int) 'a' + rnd.Next(26));
-        wordToGuess += j;
-    }
+//Stats a loop where the user inputs what they want to play, 1 starts classical, 2 starts typewriting monkey, 3 quits, and anything else is dissmissed
+while (beginGame) {
+	PrintMainMenu();
+	switch (gameMode)
+	{
+		case 1:
+			wordToGuess = await sharedClient.GetStringAsync("");
+			wordToGuess = wordToGuess.Trim('[', ']', '"');
+            beginGame = false;
+            break;
+		case 2:
+			wordToGuess = "";
+			int wordLength = rnd.Next(2, 20);
+			for (int i = 0; i < wordLength; i++)
+			{
+				char j = (char)((int)'a' + rnd.Next(26));
+				wordToGuess += j;
+			}
+			beginGame = false;
+			break;
+		case 3:
+			Environment.Exit(0);
+			break;
+		default:
+			Console.Clear();
+			Console.WriteLine("Not a valid input\nPlease try again");
+			Thread.Sleep(1000);
+			Console.Clear();
+			break;
+	}
 }
 
 spaces = wordToGuess.Length;
@@ -53,66 +67,74 @@ while (true)
 	//Checks if the user is out of lifes
 	if (lifes <= 0)
 	{
-        PrintLoosingScreen();
+		PrintLoosingScreen();
 		break;
-    }
+	}
 
 	PrintUserInterface();
 
-    //Fetches user input and formats it to lowercase
-    userWordInput = Console.ReadLine();
+	//Fetches user input and formats it to lowercase
+	userWordInput = Console.ReadLine();
 	userWordInput = userWordInput.ToLower();
 
-    isCorrect = false;
-    guessedCorrectly = false;
+	isCorrect = false;
+	guessedCorrectly = false;
 
-    if (!characterAccumulator.Contains(userWordInput))
+	//After entering the game, the code checks if the user input is not a alphabetical character if the input is only 1 character long
+    if (userWordInput.Length == 1 && (userWordInput[0] < 'a' || userWordInput[0] > 'z'))
+    {
+		Console.WriteLine();
+        Console.WriteLine("Not a valid input");
+        Thread.Sleep(1000);
+        Console.Clear();
+
+    } else if (!characterAccumulator.Contains(userWordInput))
 	{
-        //Checks if the users input is 1 or larger and checks the word accordingly
-        if (userWordInput.Length == 1)
-        {
-            characterHolding = "";
-            characterAccumulator += userWordInput;
-            for (int i = 0; i <= spaces - 1; i++)
-            {
-                if (wordToGuess[i] == userWordInput[0])
-                {
-                    correctCharacterAccumulator[i] = userWordInput;
-                    guessedCorrectly = true;
-                }
-            }
-            //Checks if the user guessed correctly and changes the character they guessed to the corresponding color
-            if (!guessedCorrectly)
-            {
-                lifes--;
-                characterHolding += "\x1b[91m";
-            }
-            else
-            {
-                characterHolding += "\x1b[92m";
-            }
-            characterHolding += userWordInput;
-            charactersGuessed += characterHolding += " ";
-        }
-        //If the user inputed a string longer than one character, then the input is treated like a word and is checked if it is equal to wordToGuess
-        else
-        {
-            if (userWordInput.Length == wordToGuess.Length)
-            {
-                if (wordToGuess == userWordInput)
-                {
-                    isCorrect = true;
-                }
-            }
-            else
-            {
-                lifes -= 2;
-                isCorrect = false;
-            }
-        }
-    }
+		//Checks if the users input is 1 or larger and checks the word accordingly
+		if (userWordInput.Length == 1)
+		{
+			characterHolding = "";
+			characterAccumulator += userWordInput;
+			for (int i = 0; i <= spaces - 1; i++)
+			{
+				if (wordToGuess[i] == userWordInput[0])
+				{
+					correctCharacterAccumulator[i] = userWordInput;
+					guessedCorrectly = true;
+				}
+			}
+			//Checks if the user guessed correctly and changes the character they guessed to the corresponding color
+			if (!guessedCorrectly)
+			{
+				lifes--;
+				characterHolding += "\x1b[91m";
+			}
+			else
+			{
+				characterHolding += "\x1b[92m";
+			}
+			characterHolding += userWordInput;
+			charactersGuessed += characterHolding += " ";
+		}
+		//If the user inputed a string longer than one character, then the input is treated like a word and is checked if it is equal to wordToGuess
+		else
+		{
+			if (userWordInput.Length == wordToGuess.Length)
+			{
+				if (wordToGuess == userWordInput)
+				{
+					isCorrect = true;
+				}
+			}
+			else
+			{
+				lifes -= 2;
+				isCorrect = false;
+			}
+		}
+	}
 
-    //Checks if the user has successfully guessed the word
+	//Checks if the user has successfully guessed the word
 	if (isCorrect || CompareStrings())
 	{
 		PrintWinningScreen();
@@ -146,7 +168,7 @@ bool CompareStrings()
 		if (wordToGuess[i].ToString() != correctCharacterAccumulator[i])
 		{
 			return false;
-        }
+		}
 	}
 	return true;
 }
@@ -154,40 +176,40 @@ bool CompareStrings()
 //Prints the user interface
 void PrintUserInterface()
 {
-    Console.Clear();
-    PrintcorrectCharacterAccumulator();
+	Console.Clear();
+	PrintcorrectCharacterAccumulator();
 	Console.Write("\x1b[39m");
-    Console.WriteLine($"You have {lifes} Lifes left");
-    Console.WriteLine();
-    Console.WriteLine(charactersGuessed);
-    Console.WriteLine();
+	Console.WriteLine($"You have {lifes} Lifes left");
+	Console.WriteLine();
+	Console.WriteLine(charactersGuessed);
+	Console.WriteLine();
 	Console.Write("\x1b[39m");
-    Console.Write("Input a character to test:");
+	Console.Write("Input a character to test:");
 }
 
 //Prints the loosing screen
 void PrintLoosingScreen()
 {
-    Console.Clear();
-    Console.WriteLine("Sorry dude, you're out of lifes");
-    Console.WriteLine($"The word was {wordToGuess}");
+	Console.Clear();
+	Console.WriteLine("Sorry dude, you're out of lifes");
+	Console.WriteLine($"The word was {wordToGuess}");
 }
 
 //Prints winning screen
 void PrintWinningScreen()
 {
-    Console.Clear();
-    Console.WriteLine(wordToGuess);
-    Console.WriteLine("Correct!");
+	Console.Clear();
+	Console.WriteLine(wordToGuess);
+	Console.WriteLine("Correct!");
 }
 
 //Prints main menu
 void PrintMainMenu()
 {
-    Console.WriteLine("Welcome to Emil Hellmans hangman game.\nThis is a singleplayer game where you have to guess a word.");
-    Console.WriteLine("There are two gamemodes to choose from, classical, and typewriting monkey.");
-    Console.WriteLine("\n1:[Classical]\n2:[Typewriting monkey]");
-    Console.Write("Please input the number for the gamemode you want to play:");
-    temporaryGamemodeHolding = Console.ReadLine();
-    gamemode = int.Parse(temporaryGamemodeHolding);
+	Console.WriteLine("Welcome to Emil Hellmans hangman game.\nThis is a singleplayer game where you have to guess a word.");
+	Console.WriteLine("There are two game modes to choose from, classical, and typewriting monkey.");
+	Console.WriteLine("\n1:[Classical]\n2:[Typewriting monkey]\n3:[Quit]");
+	Console.Write("Please input the number for the gameMode you want to play:");
+	temporarygameModeHolding = Console.ReadLine();
+	gameMode = int.TryParse(temporarygameModeHolding, out gameMode) ? gameMode : 4;
 }
