@@ -1,11 +1,9 @@
 ﻿//This is a hangman game program which uses random words from an api
 
+//TODO: fixe difficulty input for safer usage
+
 Random rnd = new Random();
 
-HttpClient sharedClient = new()
-{
-	BaseAddress = new Uri("https://random-word-api.herokuapp.com/word"),
-};
 
 bool isCorrect;
 bool guessedCorrectly;
@@ -13,6 +11,7 @@ bool beginGame = true;
 int spaces;
 int lifes = 11;
 int gameMode;
+int difficulty = 0;
 string temporarygameModeHolding;
 string[] correctCharacterAccumulator;
 string characterAccumulator ="";
@@ -27,7 +26,19 @@ while (beginGame) {
 	switch (gameMode)
 	{
 		case 1:
-			wordToGuess = await sharedClient.GetStringAsync("");
+			Console.Clear();
+			Console.Write("Choose a difficulty between 1-5: ");
+			string input = Console.ReadLine();
+            difficulty = parse
+
+            HttpClient sharedClient = new()
+            {
+                BaseAddress = new Uri("https://random-word-api.herokuapp.com/word?diff=" + difficulty),
+            };
+
+
+
+            wordToGuess = await sharedClient.GetStringAsync("");
 			wordToGuess = wordToGuess.Trim('[', ']', '"');
             beginGame = false;
             break;
@@ -48,7 +59,14 @@ while (beginGame) {
 			Console.Clear();
 			Console.WriteLine("Not a valid input\nPlease try again");
 			Thread.Sleep(1000);
-			Console.Clear();
+
+            // Clears any remaining input from the keyboard buffer
+            while (Console.KeyAvailable)
+            {
+                Console.ReadKey(true);
+            }
+
+            Console.Clear();
 			break;
 	}
 }
@@ -86,6 +104,13 @@ while (true)
 		Console.WriteLine();
         Console.WriteLine("Not a valid input");
         Thread.Sleep(1000);
+
+        // Clears any remaining input from the keyboard buffer
+        while (Console.KeyAvailable)
+        {
+            Console.ReadKey(true);
+        }
+
         Console.Clear();
 
     } else if (!characterAccumulator.Contains(userWordInput))
@@ -209,7 +234,7 @@ void PrintMainMenu()
 	Console.WriteLine("Welcome to Emil Hellmans hangman game.\nThis is a singleplayer game where you have to guess a word.");
 	Console.WriteLine("There are two game modes to choose from, classical, and typewriting monkey.");
 	Console.WriteLine("\n1:[Classical]\n2:[Typewriting monkey]\n3:[Quit]");
-	Console.Write("Please input the number for the gameMode you want to play:");
+	Console.Write("Please input the number for the game mode you want to play:");
 	temporarygameModeHolding = Console.ReadLine();
 	gameMode = int.TryParse(temporarygameModeHolding, out gameMode) ? gameMode : 4;
 }
