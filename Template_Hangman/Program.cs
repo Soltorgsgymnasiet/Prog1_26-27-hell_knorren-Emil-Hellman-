@@ -1,7 +1,5 @@
 ﻿//This is a hangman game program which uses random words from an api
 
-//TODO: fixe difficulty input for safer usage
-
 Random rnd = new Random();
 
 
@@ -26,23 +24,41 @@ while (beginGame) {
 	switch (gameMode)
 	{
 		case 1:
-			Console.Clear();
-			Console.Write("Choose a difficulty between 1-5: ");
-			string input = Console.ReadLine();
-            difficulty = parse
+			//The user wants to play Classical, and so a difficulty is set and game begins
+			while (true) { 
+				Console.Clear();
+				Console.Write("Choose a difficulty between 1-5: ");
+				string input = Console.ReadLine();
+				difficulty = int.TryParse(input, out difficulty) ? difficulty : 6;
+				if (difficulty <= 5)
+				{
+					break;
+				}
+				else
+				{
+					Console.Clear();
+					Console.WriteLine("Not a valid input\nPlease try again");
+                    Thread.Sleep(1000);
+                    // Clears any remaining input from the keyboard buffer
+                    while (Console.KeyAvailable)
+                    {
+                        Console.ReadKey(true);
+                    }
+                }
+            }
 
             HttpClient sharedClient = new()
-            {
-                BaseAddress = new Uri("https://random-word-api.herokuapp.com/word?diff=" + difficulty),
-            };
-
-
+			{
+				BaseAddress = new Uri("https://random-word-api.herokuapp.com/word?diff=" + difficulty),
+			};
 
             wordToGuess = await sharedClient.GetStringAsync("");
 			wordToGuess = wordToGuess.Trim('[', ']', '"');
             beginGame = false;
             break;
+
 		case 2:
+			//The user wants to play typewriting monkey, so a random string is generated and the game begins
 			wordToGuess = "";
 			int wordLength = rnd.Next(2, 20);
 			for (int i = 0; i < wordLength; i++)
@@ -53,9 +69,11 @@ while (beginGame) {
 			beginGame = false;
 			break;
 		case 3:
+			//The user wants to quit the program
 			Environment.Exit(0);
 			break;
 		default:
+			//The user has inputted a invalid input, and is told its invalid
 			Console.Clear();
 			Console.WriteLine("Not a valid input\nPlease try again");
 			Thread.Sleep(1000);
@@ -141,22 +159,26 @@ while (true)
 			characterHolding += userWordInput;
 			charactersGuessed += characterHolding += " ";
 		}
-		//If the user inputed a string longer than one character, then the input is treated like a word and is checked if it is equal to wordToGuess
+		//If the user inputed a string longer than one character, then the input is treated like a word and is checked if it contains only alphabetical charcaters and is equal to wordToGuess
 		else
 		{
-			if (userWordInput.Length == wordToGuess.Length)
-			{
+			if (!string.IsNullOrEmpty(userWordInput) && (userWordInput.All(char.IsAsciiLetter)))
+			{	
 				if (wordToGuess == userWordInput)
 				{
 					isCorrect = true;
 				}
-			}
-			else
+				else
+				{
+					lifes -= 2;
+					isCorrect = false;
+				}
+            } else
 			{
-				lifes -= 2;
-				isCorrect = false;
-			}
-		}
+                Console.WriteLine("Not a valid input");
+                Thread.Sleep(1000);
+            }
+        }
 	}
 
 	//Checks if the user has successfully guessed the word
